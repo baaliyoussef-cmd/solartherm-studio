@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SolarTherm Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eaf1f4;--card:#ffffff;--ink:#0e2230;--mute:#566d7c;--line:#d3e0e7;--sun:#e07f00;--teal:#0a8a84;--rose:#d1305a;--violet:#7448cf;--sky1:#bfe3f5;--sky2:#fbe9c6;--ground:#c9d8df;--night:#050b18;--chip:#f2f7f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08131c;--card:#0f2230;--ink:#e6f0f5;--mute:#8aa4b3;--line:#1d3647;--sun:#ffb23e;--teal:#2dd4c2;--rose:#ff5c86;--violet:#a98bff;--sky1:#10304a;--sky2:#5a3a2c;--ground:#14293a;--chip:#13293a}}
+:root[data-theme="dark"]{--bg:#08131c;--card:#0f2230;--ink:#e6f0f5;--mute:#8aa4b3;--line:#1d3647;--sun:#ffb23e;--teal:#2dd4c2;--rose:#ff5c86;--violet:#a98bff;--sky1:#10304a;--sky2:#5a3a2c;--ground:#14293a;--chip:#13293a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif;transition:background .4s}
+h1,h2,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute);max-width:58ch}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .15s,border-color .2s}
+.btn:hover{border-color:var(--sun)}.btn:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;transition:background .4s,border-color .4s}
+.scene{overflow:hidden;margin-bottom:16px}
+#sc{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.bar input[type=range]{flex:1 1 200px;accent-color:var(--sun)}
+.read{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.read div{background:var(--chip);border-radius:10px;padding:6px 12px;min-width:112px}
+.read b{display:block;font:700 1.2rem "Bricolage Grotesque",sans-serif}
+.read span,.kpi span{color:var(--mute);font-size:.8rem}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+aside{padding:6px 16px 14px}
+details{border-bottom:1px solid var(--line);padding:8px 0}details:last-child{border:0}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+label{display:block;margin:10px 0 2px;color:var(--mute);font-size:.85rem}
+label output{float:right;color:var(--ink);font-weight:600}
+select,input[type=number]{width:100%;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+input[type=range]{width:100%;accent-color:var(--sun)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;border-left:4px solid var(--c,var(--sun))}
+.kpi .num{font-size:1.8rem;font-weight:800;line-height:1.1;display:block}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.tab{border:0;background:none;padding:9px 14px;border-radius:10px 10px 0 0;color:var(--mute);cursor:pointer;font-weight:600;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--sun)}
+.panel{display:none;padding:16px}.panel.on{display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cv{position:relative;height:340px}
+h2{font-size:1.05rem;margin:0 0 8px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:.82rem}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+#sunG{transition:none}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>SolarTherm Studio</h1><p>Simulez un capteur solaire plan heure par heure : rayonnement reçu, rendement, puissance et température de sortie de l’eau.</p></div>
+ <button class="btn" id="th" aria-label="Changer de thème">Thème clair / sombre</button>
+</header>
+
+<section class="card scene" aria-label="Trajectoire du soleil">
+<svg id="sc" viewBox="0 0 900 320" role="img" aria-label="Soleil se déplaçant au-dessus du capteur incliné">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffd25a" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="900" height="320" fill="url(#sky)"/>
+ <rect id="night" width="900" height="320" fill="var(--night)" opacity="0"/>
+ <path id="arc" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 7" opacity=".6"/>
+ <g id="sunG"><circle r="70" fill="url(#glow)"/><circle r="20" fill="#ffc83d"/></g>
+ <line id="ray" stroke="#ffb82e" stroke-width="2.5" stroke-dasharray="8 6" opacity="0"/>
+ <rect y="270" width="900" height="50" fill="var(--ground)"/>
+ <line x1="350" y1="270" x2="550" y2="270" stroke="var(--mute)" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>
+ <path d="M436 272 L450 252 L464 272Z" fill="var(--mute)"/>
+ <text id="angLbl" x="535" y="262" fill="var(--ink)" font-size="13" font-weight="600" font-family="Figtree,sans-serif">i = 35°</text>
+ <g id="pan" transform="translate(450 250) rotate(-35)"><rect x="-80" y="-7" width="160" height="14" rx="5" id="panR" fill="#3aa0e0"/><rect x="-80" y="-7" width="160" height="4" rx="2" fill="#fff" opacity=".35"/></g>
+</svg>
+<div class="bar">
+ <button class="btn" id="pl" aria-label="Lecture ou pause">Pause</button>
+ <input type="range" id="ts" min="5" max="19" step="0.05" value="6" aria-label="Heure solaire">
+ <div class="read">
+  <div><span>Heure solaire</span><b id="rT">–</b></div>
+  <div><span>Éclairement sur le plan</span><b id="rG">–</b></div>
+  <div><span>Rendement instantané</span><b id="rE">–</b></div>
+  <div><span>Puissance utile</span><b id="rQ">–</b></div>
+  <div><span>Température de sortie</span><b id="rF">–</b></div>
+ </div>
+</div>
+</section>
+
+<div class="grid">
+<aside class="card" id="ctl">
+ <details open><summary>Site et météo</summary>
+  <label>Station climatique</label>
+  <select id="ville"><option value="35.77">Tanger (35,77°N)</option><option value="33.57">Casablanca (33,57°N)</option><option value="31.80">Marrakech (31,80°N)</option><option value="30.93">Ouarzazate (30,93°N)</option><option value="custom">Personnalisé</option></select>
+  <label>Latitude (°N)</label><input type="number" id="lat" value="35.77" step="0.01" disabled>
+  <div id="r_j"></div>
+  <label>Albédo du sol</label>
+  <select id="alb"><option value="0.2">0,20 – sol naturel</option><option value="0.25">0,25 – graviers</option><option value="0.5">0,50 – béton clair</option></select>
+ </details>
+ <details open><summary>Géométrie du champ</summary><div id="r_geo"></div></details>
+ <details open><summary>Hydraulique et technologie</summary>
+  <label>Revêtement de l’absorbeur</label>
+  <select id="rev"><option value="0">Peinture noire mate</option><option value="1" selected>Oxyde de chrome (sélectif)</option><option value="2">Titane sous vide</option></select>
+  <label>Fluide caloporteur</label>
+  <select id="cp"><option value="4185">Eau pure (4185 J/kg·K)</option><option value="3850">Eau glycolée 30 % (3850 J/kg·K)</option></select>
+  <div id="r_hyd"></div>
+ </details>
+ <details><summary>Besoin à couvrir</summary><label>Besoin journalier (kWh/j)</label><input type="number" id="need" value="15" min="1" max="500"></details>
+</aside>
+
+<main>
+ <div class="kpis" id="kpis"></div>
+ <section class="card">
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" data-t="0" aria-selected="true">Bilan horaire</button>
+   <button class="tab" role="tab" data-t="1" aria-selected="false">Projection annuelle</button>
+   <button class="tab" role="tab" data-t="2" aria-selected="false">Optimisation</button>
+   <button class="tab" role="tab" data-t="3" aria-selected="false">Comparatif et export</button>
+  </div>
+  <div class="panel on"><div class="two">
+   <div><h2>Rayonnement sur le plan incliné (W/m²)</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+   <div><h2>Puissance utile et température de sortie</h2><div class="cv"><canvas id="c2"></canvas></div></div>
+  </div></div>
+  <div class="panel">
+   <div class="kpis" id="ann"></div>
+   <h2>Bilan énergétique mensuel (kWh)</h2><div class="cv"><canvas id="c3"></canvas></div>
+  </div>
+  <div class="panel"><div class="two">
+   <div><h2>Courbes de rendement normalisées (EN 12975-2)</h2><div class="cv"><canvas id="c4"></canvas></div></div>
+   <div><h2 id="angT">Inclinaison optimale</h2><div class="cv"><canvas id="c5"></canvas></div></div>
+  </div></div>
+  <div class="panel">
+   <h2>Comparaison des trois revêtements (jour sélectionné)</h2>
+   <div class="tw"><table id="tb"></table></div>
+   <p><button class="btn" id="csv">Télécharger les résultats horaires (.CSV)</button> <span id="csvm" style="color:var(--mute)"></span></p>
+  </div>
+ </section>
+</main>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C={lat:35.77,j:172,alb:.2,inc:35,az:0,S:4,rev:1,cp:4185,deb:50,Tfe:45,Ta:22,need:15};
+const ABS=[{n:"Peinture noire mate",e0:.76,a1:6.5,a2:.035,eps:.85,c:"--rose"},{n:"Oxyde de chrome (sélectif)",e0:.78,a1:3.8,a2:.015,eps:.15,c:"--teal"},{n:"Titane sous vide",e0:.80,a1:2.2,a2:.010,eps:.04,c:"--violet"}];
+const RG=[["r_j","j","Jour de l’année",1,365,1],["r_geo","inc","Inclinaison i (°)",0,90,1],["r_geo","az","Azimut γ (° ; 0 = sud)",-90,90,1],["r_geo","S","Surface totale (m²)",1,200,1],["r_hyd","deb","Débit (kg/h·m²)",20,100,1],["r_hyd","Tfe","Entrée eau T_fe (°C)",20,85,1],["r_hyd","Ta","Ambiante T_a (°C)",10,42,1]];
+RG.forEach(([box,k,l,mn,mx,st])=>{$("#"+box).insertAdjacentHTML("beforeend",`<label for="g_${k}">${l}<output id="o_${k}">${C[k]}</output></label><input type="range" id="g_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${C[k]}">`)});
+const trap=(a,dx)=>dx*(a.reduce((s,v)=>s+v,0)-(a[0]+a[a.length-1])/2);
+function sim(day,p,incO){
+ const R=Math.PI/180,L=C.lat*R,i=(incO??C.inc)*R,g=C.az*R,dec=23.45*Math.sin(R*360*(day+284)/365),d=dec*R,m=C.deb*C.S/3600;
+ const o={H:[],S:[],D:[],Rf:[],G:[],Q:[],E:[],T:[],A:[],dec};
+ for(let k=0;k<57;k++){
+  const t=5+k*.25,w=R*15*(t-12),sh=Math.sin(L)*Math.sin(d)+Math.cos(L)*Math.cos(d)*Math.cos(w);
+  let s=0,df=0,rf=0,gi=0,e=0,q=0,tf=C.Tfe,al=0;
+  if(sh>.03){
+   const ch=Math.cos(Math.asin(sh)),a=Math.atan2(Math.cos(d)*Math.sin(w)/ch,(Math.sin(L)*Math.cos(d)*Math.cos(w)-Math.cos(L)*Math.sin(d))/ch);
+   const ct=Math.max(0,ch*Math.sin(i)*Math.cos(a-g)+Math.cos(i)*sh);al=sh;
+   const TL=3.5,Id=1370*Math.exp(-TL/(.9+9.4*sh)),Sh=Id*sh,Dh=54.8*Math.sqrt(sh)*Math.max(0,TL-.5-Math.sqrt(sh)),Gh=Sh+Dh;
+   s=ct/sh*Sh;df=Dh*Math.cos(i/2)**2;rf=C.alb*Gh*Math.sin(i/2)**2;gi=s+df+rf;
+   const kt=ct>.15?Math.max(0,1-.1*(1/ct-1)):0,dt=Math.max(0,C.Tfe-C.Ta);
+   e=Math.max(0,p.e0*kt-p.a1*dt/gi-p.a2*dt*dt/gi);q=e*gi*C.S;tf=C.Tfe+q/(m*C.cp);
+  }
+  o.H.push(t);o.S.push(s);o.D.push(df);o.Rf.push(rf);o.G.push(gi);o.E.push(e*100);o.Q.push(q);o.T.push(tf);o.A.push(al);
+ }
+ o.irr=trap(o.G,.25)/1000;o.en=trap(o.Q,.25)/1000;o.rend=o.irr>0?o.en/(o.irr*C.S)*100:0;
+ const up=o.H.filter((_,k)=>o.A[k]>0);o.t0=up[0]??6;o.t1=up[up.length-1]??18;o.am=Math.max(...o.A,.05);
+ return o;
+}
+const MJ=[17,47,75,105,135,162,198,228,258,288,318,344],MD=[31,28,31,30,31,30,31,31,30,31,30,31],MN=["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+const fmt=(v,d=0)=>v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function cnt(el,v,d,suf=""){const a=el._v??0,t0=performance.now();el._v=v;
+ (function s(t){const u=Math.min(1,(t-t0)/500),e=1-(1-u)**3;el.textContent=fmt(a+(v-a)*e,d)+suf;if(u<1)requestAnimationFrame(s)})(t0)}
+const CH={};
+function chart(id,type,data,o={}){
+ const mute=css("--mute"),line=css("--line"),ink=css("--ink");
+ const sc=o.scales||{};for(const k in sc){sc[k].ticks={color:mute,maxTicksLimit:8,...(sc[k].ticks||{})};sc[k].grid={color:line,drawOnChartArea:k!=="y2"};sc[k].title={display:!!sc[k].t,text:sc[k].t,color:mute}}
+ const opt={responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{color:ink,boxWidth:12}}},...o};
+ if(CH[id]){CH[id].data=data;CH[id].options=opt;CH[id].update()}else CH[id]=new Chart($("#"+id),{type,data,options:opt});
+}
+const ds=(label,data,c,x={})=>({label,data,borderColor:css(c),backgroundColor:css(c)+"66",borderWidth:2.5,pointRadius:0,tension:.3,...x});
+let r;
+function kpis(el,arr){el.innerHTML=arr.map((k,i)=>`<div class="card kpi" style="--c:var(${k[4]})"><span>${k[0]}</span><b class="num" id="${el.id}${i}"></b><span>${k[3]}</span></div>`).join("");arr.forEach((k,i)=>cnt($("#"+el.id+i),k[1],k[2],k[5]||""))}
+function render(){
+ const p=ABS[C.rev];r=sim(C.j,p);
+ const tmax=Math.max(...r.T),cov=Math.min(100,r.en/C.need*100);
+ kpis($("#kpis"),[["Irradiation captée",r.irr,2,`kWh/m²/j · δ = ${fmt(r.dec,1)}°`,"--sun"],["Énergie utile",r.en,2,`kWh/j sur ${C.S} m²`,"--teal"],["Rendement moyen",r.rend,1,"sur la journée","--violet"," %"],["Sortie maximale",tmax,1,`+${fmt(tmax-C.Tfe,1)} °C de gain`,"--rose"," °C"],["Couverture du besoin",cov,0,`cible ${C.need} kWh/j`,"--teal"," %"]]);
+ const h=r.H.map(x=>x.toFixed(1));
+ chart("c1","line",{labels:h,datasets:[ds("Direct",r.S,"--sun",{fill:true}),ds("Diffus",r.D,"--teal",{fill:true}),ds("Réfléchi",r.Rf,"--violet",{fill:true})]},{scales:{x:{t:"Heure solaire (h)"},y:{stacked:true,t:"W/m²"}}});
+ chart("c2","line",{labels:h,datasets:[ds("Puissance (W)",r.Q,"--teal",{fill:true,yAxisID:"y"}),ds("T sortie (°C)",r.T,"--rose",{yAxisID:"y2",borderDash:[6,5]})]},{scales:{x:{t:"Heure solaire (h)"},y:{t:"W"},y2:{position:"right",t:"°C",min:C.Tfe-5}}});
+ const prod=MJ.map((d,i)=>sim(d,p).en*MD[i]),bes=MD.map(d=>d*C.need),tot=prod.reduce((a,b)=>a+b,0);
+ kpis($("#ann"),[["Production annuelle",tot,0,"kWh/an","--teal"],["Couverture annuelle",Math.min(100,tot/bes.reduce((a,b)=>a+b,0)*100),1,"du besoin","--sun"," %"],["CO₂ évité",tot*.23,0,"kg/an","--violet"]]);
+ chart("c3","bar",{labels:MN,datasets:[{label:"Production solaire",data:prod,backgroundColor:css("--teal"),borderRadius:6},{type:"line",label:"Besoin cible",data:bes,borderColor:css("--sun"),backgroundColor:css("--sun"),borderWidth:3,tension:.2}]},{scales:{y:{t:"kWh/mois"}}});
+ const xs=Array.from({length:41},(_,k)=>k*.0035);
+ chart("c4","line",{labels:xs.map(x=>x.toFixed(3)),datasets:ABS.map(a=>ds(a.n,xs.map(x=>Math.min(100,Math.max(0,(a.e0-a.a1*x-a.a2*800*x*x)*100))),a.c,{borderWidth:3}))},{scales:{x:{t:"(T_fe − T_a) / G  [m²·K/W]"},y:{t:"Rendement (%)"}}});
+ const an=[...Array(15).keys()].map(k=>k*5),en=an.map(a=>sim(C.j,p,a).en),b=en.indexOf(Math.max(...en));
+ $("#angT").textContent=`Inclinaison optimale : ${an[b]}° (jour ${C.j})`;
+ chart("c5","line",{labels:an,datasets:[ds("Énergie utile (kWh/j)",en,"--sun",{pointRadius:an.map((_,k)=>k===b?8:3),pointBackgroundColor:an.map((_,k)=>k===b?css("--teal"):css("--sun"))})]},{scales:{x:{t:"Inclinaison (°)"},y:{t:"kWh/j"}}});
+ $("#tb").innerHTML="<tr><th>Technologie</th><th>η₀</th><th>a₁ (W/m²·K)</th><th>Émissivité</th><th>Énergie (kWh/j)</th><th>Rendement moyen</th><th>T sortie max</th></tr>"+ABS.map(a=>{const x=sim(C.j,a);return`<tr><td><i class="sw" style="background:var(${a.c})"></i>${a.n}</td><td>${a.e0}</td><td>${a.a1}</td><td>${a.eps}</td><td>${fmt(x.en,2)}</td><td>${fmt(x.rend,1)} %</td><td>${fmt(Math.max(...x.T),1)} °C</td></tr>`}).join("");
+ $("#arc").setAttribute("d",`M70 270 A380 ${230*r.am} 0 0 1 830 270`);
+ $("#pan").setAttribute("transform",`translate(450 250) rotate(${-C.inc})`);
+ $("#angLbl").textContent=`i = ${C.inc}°`;
+ frame(T);
+}
+let T=6,play=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+function frame(t){
+ if(!r)return;const f=(t-5)/.25,i=Math.min(55,Math.floor(f)),u=f-i,L=a=>a[i]+(a[i+1]-a[i])*u;
+ const al=L(r.A),G=L(r.G),q=L(r.Q),tf=L(r.T),e=L(r.E),on=t>=r.t0&&t<=r.t1,pp=Math.min(1,Math.max(0,(t-r.t0)/(r.t1-r.t0)));
+ const x=450-380*Math.cos(Math.PI*pp),y=270-230*r.am*Math.sin(Math.PI*pp);
+ $("#sunG").setAttribute("transform",`translate(${x} ${y})`);$("#sunG").style.opacity=on?1:0;
+ const ray=$("#ray");ray.setAttribute("x1",x);ray.setAttribute("y1",y);ray.setAttribute("x2",450);ray.setAttribute("y2",250);ray.style.opacity=on?Math.min(.9,G/800):0;
+ $("#night").setAttribute("opacity",Math.min(.85,Math.max(0,1-al*5)));
+ $("#panR").setAttribute("fill",`hsl(${200-185*Math.min(1,Math.max(0,(tf-C.Tfe)/50))} 85% 52%)`);
+ const hh=Math.floor(t),mm=Math.round((t-hh)*60);
+ $("#rT").textContent=`${String(hh).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}`;
+ $("#rG").textContent=on?fmt(G)+" W/m²":"nuit";$("#rE").textContent=on?fmt(e,1)+" %":"–";$("#rQ").textContent=on?fmt(q)+" W":"–";$("#rF").textContent=fmt(tf,1)+" °C";
+ $("#ts").value=t;
+}
+let last=0;(function loop(n){if(play){T+=(n-last)/1000*1.2;if(T>19)T=5;frame(T)}last=n;requestAnimationFrame(loop)})(0);
+const sync=()=>{$("#pl").textContent=play?"Pause":"Lecture"};sync();
+$("#pl").onclick=()=>{play=!play;sync()};
+$("#ts").oninput=e=>{play=false;sync();T=+e.target.value;frame(T)};
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;C[k]=+e.target.value;$("#o_"+k).textContent=e.target.value;render()});
+$("#ville").onchange=e=>{const c=e.target.value==="custom";$("#lat").disabled=!c;if(!c){C.lat=+e.target.value;$("#lat").value=C.lat}render()};
+$("#lat").oninput=e=>{C.lat=+e.target.value||0;render()};
+$("#alb").onchange=e=>{C.alb=+e.target.value;render()};
+$("#rev").onchange=e=>{C.rev=+e.target.value;render()};
+$("#cp").onchange=e=>{C.cp=+e.target.value;render()};
+$("#need").oninput=e=>{C.need=Math.max(1,+e.target.value||1);render()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));
+ document.querySelectorAll(".panel").forEach((p,i)=>p.classList.toggle("on",i==b.dataset.t));
+ Object.values(CH).forEach(c=>c.resize());
+});
+$("#th").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";render()};
+$("#csv").onclick=()=>{
+ const t="Heure;Direct;Diffus;Reflechi;Global;Rendement_pct;Puissance_W;T_sortie_C\n"+r.H.map((h,k)=>[h,r.S[k],r.D[k],r.Rf[k],r.G[k],r.E[k],r.Q[k],r.T[k]].map(v=>(+v).toFixed(2)).join(";")).join("\n");
+ const blob=new Blob([t],{type:"text/csv;charset=utf-8;"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download=`simulation_solaire_j${C.j}.csv`;
+ a.click();
+ $("#csvm").textContent="Fichier CSV téléchargé !";
+};
+render();
+</script>
+</body>
+</html>
