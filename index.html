@@ -56,6 +56,10 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th{color:var(--mute);font-weight:600;font-size:.82rem}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 #sunG{transition:none}
+.abs-img-box{margin-top:12px;text-align:center;background:var(--chip);border-radius:10px;padding:10px;border:1px solid var(--line);}
+.abs-img-box img{max-width:100%;height:auto;max-height:150px;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+.abs-img-box p{margin:8px 0 0;color:var(--mute);font-size:.8rem;font-style:italic;}
+
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -111,6 +115,10 @@ th{color:var(--mute);font-weight:600;font-size:.82rem}
  <details open><summary>Hydraulique et technologie</summary>
   <label>Revêtement de l’absorbeur</label>
   <select id="rev"><option value="0">Peinture noire mate</option><option value="1" selected>Oxyde de chrome (sélectif)</option><option value="2">Titane sous vide</option></select>
+  <div class="abs-img-box">
+      <img id="absImg" src="images/abs_selectif.jpg" alt="Absorbeur">
+      <p id="absTxt">Surface de haute sélectivité</p>
+  </div>
   <label>Fluide caloporteur</label>
   <select id="cp"><option value="4185">Eau pure (4185 J/kg·K)</option><option value="3850">Eau glycolée 30 % (3850 J/kg·K)</option></select>
   <div id="r_hyd"></div>
@@ -152,7 +160,7 @@ th{color:var(--mute);font-weight:600;font-size:.82rem}
 <script>
 const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const C={lat:35.77,j:172,alb:.2,inc:35,az:0,S:4,rev:1,cp:4185,deb:50,Tfe:45,Ta:22,need:15};
-const ABS=[{n:"Peinture noire mate",e0:.76,a1:6.5,a2:.035,eps:.85,c:"--rose"},{n:"Oxyde de chrome (sélectif)",e0:.78,a1:3.8,a2:.015,eps:.15,c:"--teal"},{n:"Titane sous vide",e0:.80,a1:2.2,a2:.010,eps:.04,c:"--violet"}];
+const ABS=[{n:"Peinture noire mate",e0:.76,a1:6.5,a2:.035,eps:.85,c:"--rose", img:"abs_mate.jpg", t:"Peinture noire standard"},{n:"Oxyde de chrome (sélectif)",e0:.78,a1:3.8,a2:.015,eps:.15,c:"--teal", img:"abs_selectif.jpg", t:"Surface de haute sélectivité"},{n:"Titane sous vide",e0:.80,a1:2.2,a2:.010,eps:.04,c:"--violet", img:"abs_vide.jpg", t:"Tube sous vide (thermos) - Très hautes performances"}];
 const RG=[["r_j","j","Jour de l’année",1,365,1],["r_geo","inc","Inclinaison i (°)",0,90,1],["r_geo","az","Azimut γ (° ; 0 = sud)",-90,90,1],["r_geo","S","Surface totale (m²)",1,200,1],["r_hyd","deb","Débit (kg/h·m²)",20,100,1],["r_hyd","Tfe","Entrée eau T_fe (°C)",20,85,1],["r_hyd","Ta","Ambiante T_a (°C)",10,42,1]];
 RG.forEach(([box,k,l,mn,mx,st])=>{$("#"+box).insertAdjacentHTML("beforeend",`<label for="g_${k}">${l}<output id="o_${k}">${C[k]}</output></label><input type="range" id="g_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${C[k]}">`)});
 const trap=(a,dx)=>dx*(a.reduce((s,v)=>s+v,0)-(a[0]+a[a.length-1])/2);
@@ -233,7 +241,14 @@ document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;C[
 $("#ville").onchange=e=>{const c=e.target.value==="custom";$("#lat").disabled=!c;if(!c){C.lat=+e.target.value;$("#lat").value=C.lat}render()};
 $("#lat").oninput=e=>{C.lat=+e.target.value||0;render()};
 $("#alb").onchange=e=>{C.alb=+e.target.value;render()};
-$("#rev").onchange=e=>{C.rev=+e.target.value;render()};
+$("#rev").onchange=e=>{
+    const idx=+e.target.value;
+    C.rev=idx;
+    const abs = ABS[idx];
+    $("#absImg").src = `images/${abs.img}`;
+    $("#absTxt").textContent = abs.t;
+    render();
+};
 $("#cp").onchange=e=>{C.cp=+e.target.value;render()};
 $("#need").oninput=e=>{C.need=Math.max(1,+e.target.value||1);render()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
